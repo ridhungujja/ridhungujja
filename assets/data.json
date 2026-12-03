@@ -1,25 +1,15 @@
 {
- "generated": "2026-12-02",
+ "generated": "2026-12-03",
  "languages": [
   {
    "name": "Python",
-   "bytes": 359907,
+   "bytes": 342453,
    "color": "#3572A5"
   },
   {
    "name": "HTML",
-   "bytes": 246378,
+   "bytes": 176286,
    "color": "#e34c26"
-  },
-  {
-   "name": "JavaScript",
-   "bytes": 183314,
-   "color": "#f1e05a"
-  },
-  {
-   "name": "CSS",
-   "bytes": 160141,
-   "color": "#663399"
   },
   {
    "name": "TypeScript",
@@ -27,18 +17,28 @@
    "color": "#3178c6"
   },
   {
+   "name": "JavaScript",
+   "bytes": 95551,
+   "color": "#f1e05a"
+  },
+  {
+   "name": "CSS",
+   "bytes": 79851,
+   "color": "#663399"
+  },
+  {
    "name": "Shell",
    "bytes": 3486,
    "color": "#89e051"
   }
  ],
- "projects": 6,
+ "projects": 5,
  "stats": {
-  "contributions": 200,
-  "commits": 149,
-  "repos": 7,
+  "contributions": 206,
+  "commits": 133,
+  "repos": 6,
   "stars": 2,
-  "bytes": 1097729
+  "bytes": 842130
  },
  "weeks": [
   [
@@ -1983,8 +1983,13 @@
    },
    {
     "date": "2026-12-02",
-    "count": 11,
+    "count": 16,
     "weekday": 3
+   },
+   {
+    "date": "2026-12-03",
+    "count": 1,
+    "weekday": 4
    }
   ]
  ]
