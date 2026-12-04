@@ -1,9 +1,10 @@
 """Draw the light and dark SVGs the profile README uses.
 
-Two figures, both generated from assets/research.json, which sync_results.py
+Three figures, all generated from assets/research.json, which sync_results.py
 fills from the study repositories themselves. Nothing here invents data: the
 coefficient ladder is the committed eight-model table from modern-redline, point
-estimates and 95% intervals as estimated.
+estimates and 95% intervals as estimated, and the polarization traces are the
+committed stage 0 panel from partisan-divergence, one line per state.
 
 Canvas width is 700px on purpose. A GitHub profile README renders in a column of
 roughly 700px, because the avatar sidebar takes the left of the page, so a figure
@@ -34,6 +35,7 @@ THEMES = {
         "accent": "#0969da", "rule": "rgba(31,35,40,0.14)",
         "grid": "rgba(31,35,40,0.08)", "dim": "#8c959f",
         "chip_fill": "rgba(31,35,40,0.025)", "chip_stroke": "rgba(31,35,40,0.12)",
+        "trace": "rgba(31,35,40,0.34)",
         "heat": ["rgba(31,35,40,0.06)", "#cde3fb", "#8ec2f5", "#4a9aeb", "#0969da"],
     },
     "dark": {
@@ -41,6 +43,7 @@ THEMES = {
         "accent": "#4493f8", "rule": "rgba(230,237,243,0.16)",
         "grid": "rgba(230,237,243,0.09)", "dim": "#6e7681",
         "chip_fill": "rgba(230,237,243,0.03)", "chip_stroke": "rgba(230,237,243,0.13)",
+        "trace": "rgba(230,237,243,0.30)",
         "heat": ["rgba(230,237,243,0.07)", "#0d2d4f", "#15497f", "#2f7fd4", "#4493f8"],
     },
 }
@@ -272,7 +275,115 @@ def activity(t):
     return svg(W, int(CTOP + 7 * PITCH + 8), "\n".join(o))
 
 
-SECTIONS = ["research", "activity", "stack", "elsewhere"]
+def polarization(t):
+    """The stage 0 panel: every state's legislative polarization, 1997 to 2022.
+
+    Fifty thin traces and the national median over them. The point of the shape
+    is that the median rises and almost every state rises with it, so the
+    reader should see the bundle move rather than read a number off an axis.
+
+    The traces draw themselves in once. SMIL survives GitHub's image proxy,
+    which JavaScript does not, so the animation is stroke-dashoffset on a
+    normalised pathLength rather than anything scripted. A reader who has
+    animation turned off sees the finished frame, because every animate element
+    freezes on its last value.
+    """
+    pd_ = DATA["partisan_divergence"]
+    years, med = pd_["years"], pd_["median"]
+
+    PLOT_L, PLOT_R, TOP = 34, 614, 40
+    PLOT_H = 196
+    base = TOP + PLOT_H
+    H = base + 46
+
+    vals = [v for row in pd_["states"].values() for v in row if v is not None]
+    top = (int(max(vals) / 0.5) + 1) * 0.5
+
+    def px(y):
+        return PLOT_L + (y - years[0]) / (years[-1] - years[0]) * (PLOT_R - PLOT_L)
+
+    def py(v):
+        return base - (v / top) * PLOT_H
+
+    def path(row):
+        pts = [(px(y), py(v)) for y, v in zip(years, row) if v is not None]
+        return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+
+    o = [text(0, 14, "PARTISAN DIVERGENCE", size=10.5, fill=t["faint"],
+              family=MONO, spacing="1.8"),
+         text(W, 14, f"state legislative polarization · {pd_['n_states']} states · "
+                     f"{years[0]}-{years[-1]}",
+              size=10.5, fill=t["faint"], family=MONO, anchor="end")]
+
+    # y grid, drawn under everything
+    step = 0.5 if top <= 2.5 else 1.0
+    g = 0.0
+    while g <= top + 1e-9:
+        o.append(f'<line x1="{PLOT_L}" y1="{py(g):.1f}" x2="{PLOT_R}" y2="{py(g):.1f}" '
+                 f'stroke="{t["grid"]}" stroke-width="1"/>')
+        o.append(text(PLOT_L - 7, py(g) + 3.5, f"{g:.1f}", size=9.5, fill=t["faint"],
+                      family=MONO, anchor="end"))
+        g += step
+
+    # the fifty states, staggered so the bundle fills in rather than flicking on
+    for i, (st, row) in enumerate(pd_["states"].items()):
+        o.append(
+            f'<path d="{path(row)}" pathLength="1" stroke="{t["trace"]}" '
+            f'stroke-width="0.9" stroke-linecap="round" '
+            f'stroke-dasharray="1" stroke-dashoffset="1">'
+            f'<animate attributeName="stroke-dashoffset" from="1" to="0" '
+            f'begin="{0.02 * i:.2f}s" dur="1.1s" fill="freeze"/></path>'
+        )
+
+    # the median last and on top
+    o.append(
+        f'<path d="{path(med)}" pathLength="1" stroke="{t["accent"]}" '
+        f'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" '
+        f'stroke-dasharray="1" stroke-dashoffset="1">'
+        f'<animate attributeName="stroke-dashoffset" from="1" to="0" '
+        f'begin="0.3s" dur="1.5s" fill="freeze"/></path>'
+    )
+    o.append(f'<circle cx="{px(years[-1]):.1f}" cy="{py(med[-1]):.1f}" r="3.2" '
+             f'fill="{t["accent"]}" opacity="0">'
+             f'<animate attributeName="opacity" from="0" to="1" begin="1.8s" '
+             f'dur="0.4s" fill="freeze"/></circle>')
+    o.append(f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" '
+             f'begin="1.8s" dur="0.4s" fill="freeze"/>'
+             + text(PLOT_R + 10, py(med[-1]) - 3, "national", size=9.5,
+                    fill=t["muted"], family=MONO)
+             + text(PLOT_R + 10, py(med[-1]) + 9, "median", size=9.5,
+                    fill=t["muted"], family=MONO) + '</g>')
+
+    # x labels: the ends plus a tick every five years in between
+    # Interior ticks every five years, but drop any that would sit on top of an
+    # end label. 2020 and 2022 collide at this width otherwise.
+    marks = [years[0], years[-1]]
+    for y in years:
+        if y % 5 and y in marks:
+            continue
+        # The last label is right-anchored and so reaches about 46px back from
+        # its own tick; the first is left-anchored. Clear both accordingly.
+        clear = (px(y) - px(years[0]) > 26) and (px(years[-1]) - px(y) > 54)
+        if y % 5 == 0 and clear:
+            marks.append(y)
+    marks.sort()
+    for y in marks:
+        anchor = "start" if y == years[0] else "end" if y == years[-1] else "middle"
+        o.append(text(px(y), base + 18, str(y), size=9.5, fill=t["faint"],
+                      family=MONO, anchor=anchor))
+
+    o.append(text(0, H - 6,
+                  f"median +{pd_['median_change_pct']}% since {pd_['baseline_year']} · "
+                  f"{pd_['states_higher']} of {pd_['n_states']} states higher · "
+                  f"{pd_['n_chamber_years']:,} chamber-years",
+                  size=10, fill=t["muted"], family=MONO))
+    o.append(text(W, H - 6, "shor-mccarty · stage 0", size=10, fill=t["faint"],
+                  family=MONO, anchor="end"))
+
+    return svg(W, H, "\n".join(o))
+
+
+SECTIONS = ["research", "activity", "stack", "elsewhere", "provenance"]
 
 
 def section(label):
@@ -291,14 +402,55 @@ def section(label):
     return draw
 
 
+START = "<!-- provenance:start -->"
+END = "<!-- provenance:end -->"
+
+
+def provenance():
+    """Rewrite the provenance fold in README.md from research.json.
+
+    Only the region between the two markers is touched, so the rest of the page
+    stays hand-written. The hash on each row is the git blob SHA-1 of the bytes
+    the sync actually read, which means a reader can check any number on this
+    page against its source with git hash-object and nothing else.
+    """
+    readme = OUT.parent / "README.md"
+    body = readme.read_text(encoding="utf-8")
+    if START not in body or END not in body:
+        raise SystemExit("README.md: provenance markers are missing")
+
+    sources = DATA.get("sources")
+    if not sources:
+        raise SystemExit("research.json carries no sources; rerun sync_results.py")
+
+    lines = []
+    for src in sources:
+        lines.append(f'{src["repo"]}/{src["path"]}')
+        lines.append(f'  {src["sha"][:12]}  {src["bytes"]:,} B  {src["takes"]}')
+    lines.append("")
+    lines.append("check a row:  git hash-object <that file, in that repo>")
+
+    wide = [l for l in lines if len(l) > 78]
+    if wide:
+        raise SystemExit(f"provenance row over 78 columns: {wide[0]!r}")
+
+    block = START + "\n\n```\n" + "\n".join(lines) + "\n```\n\n" + END
+    head, _, rest = body.partition(START)
+    _, _, tail = rest.partition(END)
+    readme.write_text(head + block + tail, encoding="utf-8")
+    print(f"wrote README.md provenance block, {len(sources)} sources")
+
+
 def main():
-    figures = [("banner", banner), ("ladder", ladder), ("activity", activity)]
+    figures = [("banner", banner), ("ladder", ladder), ("polarization", polarization),
+               ("activity", activity)]
     figures += [(f"h-{lab}", section(lab)) for lab in SECTIONS]
     for name, fn in figures:
         for mode, theme in THEMES.items():
             path = OUT / f"{name}-{mode}.svg"
             path.write_text(fn(theme), encoding="utf-8")
             print(f"wrote {path.relative_to(OUT.parent)}")
+    provenance()
 
 
 if __name__ == "__main__":

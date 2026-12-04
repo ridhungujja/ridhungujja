@@ -15,7 +15,7 @@ only. Nothing about applications, correspondence, or collaborators belongs here.
 |---|---|
 | Live | `main` renders at github.com/ridhungujja. The repo name must stay `ridhungujja` exactly, or the profile README stops rendering |
 | Workflow | `.github/workflows/refresh.yml`, daily at 07:17 UTC, plus `workflow_dispatch` |
-| Last structural change | the terminal-idiom rebuild and the spacing pass |
+| Last structural change | the polarization figure, the provenance fold and the claim check |
 | Open items | section 6 |
 
 Branch `claude/great-darwin-f47sfv` exists and is level with `main`. Changes have
@@ -48,7 +48,8 @@ README.md                      the page
 HANDOFF.md                     this
 assets/sync_results.py         study repos  -> research.json
 assets/sync_contributions.py   github api   -> contributions.json
-assets/make_assets.py          json         -> the SVGs
+assets/make_assets.py          json         -> the SVGs, and the provenance fold
+assets/check_claims.py         research.json vs the README's prose, fails on drift
 assets/preview.py              README.md    -> .preview/, rendered and screenshotted
 .github/workflows/refresh.yml  runs all three syncs daily, commits if anything moved
 ```
@@ -60,6 +61,23 @@ Pulls two things over raw.githubusercontent:
 - `modern-redline/loanlevel_output/table_models.csv` -> the eight-model ladder
 - `pe-firm-persistence/RESULTS.md` -> the headline row, parsed with a regex
   against the markdown table
+- `partisan-divergence/data/processed/polarization_state_year.csv` -> the fifty
+  state series and the national median
+- `partisan-divergence/data/processed/polarization_chamber_year.csv` -> nothing
+  but its row count, which is the 2,730 chamber-years the page states
+
+Every file it reads is recorded in `research.json` under `sources` with the git
+blob SHA-1 of the bytes that were read, computed from the download rather than
+asked of the API. That costs no extra request and no token, and it is the same
+value `git hash-object` gives, so the provenance fold on the page is checkable
+by the reader.
+
+**The polarization panel starts in 1993 but its early years are thin**: 1993
+carries 11 states, 1996 carries 46. The figure and every comparison the page
+makes therefore run from 1997, the first year carrying all 50. Two years inside
+that window, 1999 and 2010, are still partial and are left as gaps rather than
+filled. This is why the page says 47 of 50 states while a naive
+first-observation baseline would give 49.
 
 The `RESULTS.md` parse is the fragile one. It matches the row beginning
 `| **3. Mature, adjacent only`. If that table is reformatted the script dies
@@ -85,10 +103,32 @@ Four figures, each drawn light and dark:
 - `banner`: name, tagline, school, role
 - `ladder`: the eight-model coefficient plot, point estimates and 95% intervals
   as estimated
+- `polarization`: fifty state traces and the national median over them, 1997 to
+  2022, drawn from the committed stage 0 panel. The traces draw themselves in
+  with SMIL on a normalised `pathLength`, staggered 20ms apart. Every `animate`
+  carries `fill="freeze"`, so a reader with animation off sees the finished
+  frame rather than an empty one. Light and dark get their own trace colour:
+  `dim` at 0.3 opacity reads on GitHub's dark background and all but vanishes
+  on white
 - `activity`: contribution counter with a weekly sparkline, streaks, language
   byte shares, and the calendar, all in one SVG so the pieces cannot drift apart
 - `section(label)`: the lowercase monospace header rules, one per entry in
   `SECTIONS`
+
+`make_assets.py` also rewrites the provenance fold in README.md, between the
+`<!-- provenance:start -->` and `<!-- provenance:end -->` markers. Only that
+region is generated; the rest of the page stays hand-written. It refuses to
+write a row wider than 78 columns, because a fenced block wider than that wraps
+in a 696px column and the fold stops being readable.
+
+### check_claims.py
+
+The figures cannot drift, because they are drawn from `research.json`. The stat
+lines beside them are prose, and prose is where this page has gone wrong before.
+This script lists every number the README states with the `research.json` field
+it has to match, and exits non-zero naming the stale line. It runs in the
+workflow after `make_assets.py`. When a study moves and the page does not, the
+build goes red instead of the page quietly lying.
 
 ### preview.py
 
@@ -187,7 +227,9 @@ Every assertion on the page traces to a file, not to memory:
 | the eight-model ladder | `modern-redline/loanlevel_output/table_models.csv`, via sync |
 | hand-written fixed effects and clustered errors | `modern-redline`, project brief, methods section |
 | β = 0.344, CI [0.168, 0.521], 220 pairs, 116 families | `pe-firm-persistence/RESULTS.md`, via sync |
-| 2,730 chamber-years, 50 states, 1993-2022 | `partisan-divergence/README.md` |
+| 2,730 chamber-years | `partisan-divergence`, `polarization_chamber_year.csv`, via sync |
+| the fifty state traces and the median | `partisan-divergence`, `polarization_state_year.csv`, via sync |
+| median +48.4% since 1997, 47 of 50 states higher | the same file, computed in `sync_results.py` |
 | 300 quotes, 1973-2023, 35 labels, 9 families | the JPE dataset repo |
 | contributions, streaks, language bytes | GitHub API, via sync |
 
@@ -199,21 +241,23 @@ because prose drifted from data.
 
 ## 6. Open work
 
-1. **The JPE repository is private**, so that link 404s for every visitor. The
-   owner sees it resolve because the owner is logged in. Either make it public or
-   drop the hyperlink and keep the entry as text.
-2. **Pinned repositories.** `modern-redline` and `partisan-divergence` should be
-   pinned. This is a GraphQL mutation and cannot be done over REST, so it is a
-   manual step on the profile page under "Customize your pins."
+1. ~~The JPE repository is private~~. Done: the hyperlink is dropped and the
+   entry is plain text. If the repo is ever made public, put the link back.
+2. ~~Pinned repositories~~. Done: `modern-redline`, `partisan-divergence` and
+   `pe-firm-persistence` are pinned. It is a GraphQL mutation, which `gh api
+   graphql` can issue, so it did not need to be a manual step after all.
 3. **The contribution calendar is sparse**, 20 active days out of 369, because
    the work happens in bursts and much of it is in private repos. It was added by
    request. If it ever looks like it is working against the page, the counters
    and the language bar carry the density without the empty grid.
-4. **Partisan Divergence is at stage 0.** When it has results, its stat line
-   should carry them and it should probably get a figure, the way the HMDA study
-   has the ladder. The highest-risk part of that project is whether municipal
-   bond pricing data can actually be obtained for free; establish that before
-   building anything downstream of it.
+4. **Partisan Divergence has its stage 0 figure now**, and its stat line carries
+   the panel's own numbers. What it still lacks is a result, because it has no
+   bond data. That question has since been answered and the answer is not the one
+   the design assumed: MSRB's academic transaction product excludes primary
+   market trades by its own terms, so offering spreads are not available at any
+   academic price. Secondary market trade yields are, free, through a WRDS
+   subscription, from 2005. That shortens the usable window to 2005-2022 and
+   changes the dependent variable. Nothing on this page depends on it yet.
 5. **The ASCII portrait** behind the `the film` toggle was downsampled from
    247x319 to 59x76 so it fits the column. Source art is not in the repo.
 6. **The two script renderings of the name** in the footer were written by a
@@ -250,9 +294,11 @@ Beyond that, what was asked for repeatedly and what kept missing:
 python3 assets/sync_results.py          # needs network
 python3 assets/sync_contributions.py    # needs GITHUB_TOKEN or gh auth
 python3 assets/make_assets.py           # offline, reads the json
+python3 assets/check_claims.py          # offline, fails if the prose is stale
 python3 assets/preview.py --shot        # look at it before pushing
 ```
 
 `make_assets.py` is deterministic. Running it without changing a data file
-produces byte-identical SVGs, so a non-empty `git diff` after running it means a
+produces byte-identical SVGs and an identical provenance fold, so a non-empty
+`git diff` after running it means a
 number actually moved.

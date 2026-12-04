@@ -43,14 +43,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 assets/sync_contributions.py
 
-      - name: Redraw the figures
+      - name: Redraw the figures and the provenance fold
         run: python3 assets/make_assets.py
+
+      # The stat lines in the README are written by hand. This is what stops
+      # them drifting from the studies the way the 0.214 coefficient did.
+      - name: Check the page's numbers against the studies
+        run: python3 assets/check_claims.py
 
       - name: Commit if a number moved
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets
+          git add assets README.md
           if git diff --staged --quiet; then
             echo "nothing moved"
             exit 0

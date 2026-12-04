@@ -23,6 +23,14 @@
 
 **[Partisan Divergence](https://github.com/ridhungujja/partisan-divergence)**<br>
 `go vs revenue bonds × polarization · stage 0 · 2,730 chamber-years`<br>
+`median +48.4% since 1997 · 47 of 50 states higher`<br>
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/polarization-dark.svg">
+  <img alt="State legislative polarization for all fifty states, 1997 to 2022. Fifty thin traces rise together and the national median, drawn over them, rises 48.4 percent." src="assets/polarization-light.svg" width="700">
+</picture>
 
 <br>
 
@@ -31,7 +39,7 @@
 
 <br>
 
-**[JPE Back-Cover Quotes](https://github.com/ridhungujja/jpe-back-cover-quotes)**<br>
+**JPE Back-Cover Quotes**<br>
 `research assistant, uw-madison · 300 quotes coded, 1973-2023`<br>
 
 <br>
@@ -135,7 +143,36 @@ lead in *Appu in Search of Truth*, a malayalam feature. around ten international
 
 <br>
 
-<sub>figures regenerate from the study repos, so the numbers here cannot drift from the papers.</sub>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/h-provenance-dark.svg">
+  <img alt="provenance" src="assets/h-provenance-light.svg" width="700">
+</picture>
+
+every figure here is drawn from a file in the study that produced it, and every
+number in the lines above is checked against that file on each sync. the build
+fails rather than serve a stale one.
+
+<details>
+<summary>the four files this page reads, and the hash of the bytes it read</summary>
+
+<!-- provenance:start -->
+
+```
+modern-redline/loanlevel_output/table_models.csv
+  e36e9c5e4f89  1,530 B  the eight-model ladder, n, clusters
+pe-firm-persistence/RESULTS.md
+  65bb0cfeece4  20,909 B  beta, se, 95% ci, bootstrap p, pairs
+partisan-divergence/data/processed/polarization_chamber_year.csv
+  349f69e4cc90  617,129 B  the chamber-year count
+partisan-divergence/data/processed/polarization_state_year.csv
+  fef5a4cd2611  93,922 B  the 50 state series and the national median
+
+check a row:  git hash-object <that file, in that repo>
+```
+
+<!-- provenance:end -->
+
+</details>
 
 ---
 
