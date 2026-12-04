@@ -13,11 +13,13 @@ drawn wider than that is scaled down and its type stops being legible.
 """
 
 import json
+from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 OUT = Path(__file__).parent
 DATA = json.loads((OUT / "research.json").read_text(encoding="utf-8"))
+CONTRIB = json.loads((OUT / "contributions.json").read_text(encoding="utf-8"))
 
 W = 700
 
@@ -31,11 +33,13 @@ THEMES = {
         "text": "#1f2328", "muted": "#59636e", "faint": "#818b98",
         "accent": "#0969da", "rule": "rgba(31,35,40,0.14)",
         "grid": "rgba(31,35,40,0.08)", "dim": "#8c959f",
+        "heat": ["rgba(31,35,40,0.06)", "#cde3fb", "#8ec2f5", "#4a9aeb", "#0969da"],
     },
     "dark": {
         "text": "#e6edf3", "muted": "#9198a1", "faint": "#6e7681",
         "accent": "#4493f8", "rule": "rgba(230,237,243,0.16)",
         "grid": "rgba(230,237,243,0.09)", "dim": "#6e7681",
+        "heat": ["rgba(230,237,243,0.07)", "#0d2d4f", "#15497f", "#2f7fd4", "#4493f8"],
     },
 }
 
@@ -126,8 +130,62 @@ def ladder(t):
     return svg(W, H, "\n".join(o))
 
 
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def contributions(t):
+    """The contribution calendar, drawn at the width of the README column.
+
+    Levels are quartiles of the non-zero days rather than fixed cut-offs, so the
+    scale adapts instead of flattening into one colour the moment a heavy week
+    lands.
+    """
+    weeks = CONTRIB["weeks"]
+    GUT, TOP, PITCH, CELL, R = 28, 18, 12.68, 10.2, 2
+
+    H = TOP + 7 * PITCH + 4
+    counts = sorted(d["count"] for w in weeks for d in w if d["count"] > 0)
+
+    def level(n):
+        if n <= 0 or not counts:
+            return 0
+        for i, q in enumerate((0.25, 0.5, 0.75)):
+            if n <= counts[min(int(len(counts) * q), len(counts) - 1)]:
+                return i + 1
+        return 4
+
+    o = []
+    seen, last_x = set(), -99.0
+    for wi, week in enumerate(weeks):
+        month = int(week[0]["date"][5:7])
+        x = GUT + wi * PITCH
+        # Label a month the first week it appears, but only if there is room
+        # since the last label. The calendar starts mid-week, so without the
+        # spacing guard the first two months print on top of each other.
+        if month not in seen and wi < len(weeks) - 2 and x - last_x >= 26:
+            seen.add(month)
+            last_x = x
+            o.append(text(x, TOP - 6, MONTHS[month - 1],
+                          size=9.5, fill=t["faint"], family=MONO))
+
+    for wi, week in enumerate(weeks):
+        for day in week:
+            wd = (date.fromisoformat(day["date"]).weekday() + 1) % 7
+            x = GUT + wi * PITCH
+            y = TOP + wd * PITCH
+            o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{CELL}" height="{CELL}" '
+                     f'rx="{R}" fill="{t["heat"][level(day["count"])]}"/>')
+
+    for wd, lab in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
+        o.append(text(0, TOP + wd * PITCH + 8, lab, size=9.5, fill=t["faint"], family=MONO))
+
+    return svg(W, H, "\n".join(o))
+
+
 def main():
-    for name, fn in (("banner", banner), ("ladder", ladder)):
+    for name, fn in (("banner", banner), ("ladder", ladder),
+                     ("contributions", contributions)):
         for mode, theme in THEMES.items():
             path = OUT / f"{name}-{mode}.svg"
             path.write_text(fn(theme), encoding="utf-8")
