@@ -20,25 +20,40 @@ before it goes out. I am credited in the resulting paper.
 
 **[The Modern Redline](https://github.com/ridhungujja/modern-redline)** · Python
 
-Mortgage lending in Delaware, 2018 to 2024, from the HMDA loan register. 464,579 raw
-records, 76,921 applications surviving an eleven-step filter ladder.
+Two questions, one dataset: every Delaware mortgage application from 2018 to 2024,
+464,579 HMDA records reduced to 76,921 by an eleven-step filter ladder.
+
+The first question was whether investor activity in a neighborhood shows up as higher
+denial rates for the owner-occupants living there. It does not. The coefficient is
++0.032 points against a standard error of 0.061, and it stays null across twelve
+specifications. That is worth stating only because the design was powered to find
+something: the minimum detectable effect at 80% power is 0.171, roughly five times the
+estimate. A large effect can be ruled out. A very small one cannot.
+
+The second question was not the one I set out to ask. It appeared when the same records
+were rebuilt at the application level.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/ladder-dark.svg">
   <img alt="Black and White mortgage denial gap across eight nested models. The raw gap of 8.19 percentage points falls to 4.26 once borrower financials, loan and applicant characteristics, neighborhood traits, and lender and census tract fixed effects are added, and the interval never approaches zero." src="assets/ladder-light.svg" width="700">
 </picture>
 
-The raw Black/White denial gap is 8.19 points. Observable characteristics explain about
-half of it, and then it stops moving: 4.26 points survive comparing applicants at the
-same institution, in the same census tract, in the same year. Standard errors cluster on
-297 tracts.
+Black applicants were denied at 16.92% against 8.72% for White applicants, a raw gap of
+8.19 points. Observable characteristics explain 48% of it. The 4.26 points left over is
+the difference between a Black and a White applicant at the same lender, in the same
+census tract, in the same year, with comparable income, loan size, loan-to-value and
+debt-to-income. Standard errors cluster on 297 tracts.
 
-That residual is an upper bound on differential treatment and not a measurement of
-discrimination. Public HMDA data carries no credit score, which is among the strongest
-legitimate predictors of denial, so any difference in credit history between groups sits
-inside that 4.26. The first stage of the study, asking at the tract level whether investor
-purchase activity raised denial rates for owner-occupants, found nothing, across 12
-specifications, with a minimum detectable effect about five times the estimate.
+That residual is an upper bound on differential treatment, not a measurement of it.
+Public HMDA carries no credit score, the single most important variable in an
+underwriting decision, and some unknown share of the 4.26 is that absence. The paper
+repeats this in every section rather than parking it in a limitations paragraph, because
+a residual gap reported without it is a claim the data cannot support.
+
+The two-way fixed effect absorption and the cluster-robust standard errors are written
+by hand rather than called out of a library, and agree with `statsmodels` to six decimal
+places. That was not a stylistic choice. It makes every step of the estimation
+inspectable in the appendix, which a library call is not.
 
 **[Private equity performance persistence](https://github.com/ridhungujja/pe-firm-persistence)** · Python
 
@@ -77,9 +92,77 @@ Two things I built because I wanted them to exist:
 feedback, and [Forma](https://github.com/ridhungujja/forma), a browser extension that
 turns documents into clean Markdown before upload.
 
-In a previous life I played the lead in *Appu in Search of Truth*, a Malayalam feature
-that screened at festivals in five countries and came with a cheque from the Chief
-Minister of Kerala. [IMDb](https://www.imdb.com/name/nm10382705/)
+I played the lead in *Appu in Search of Truth*, a Malayalam feature that screened at
+festivals in the US, France, China, Russia and India and collected around ten
+international awards. The Chief Minister of Kerala handed over the cheque.
+[IMDb](https://www.imdb.com/name/nm10382705/)
+
+<details>
+<summary>The award in question</summary>
+
+```
+                       -=*##@@#=:.
+                    :+@@@@@@@@@@@@@#*-
+                   :@@@@@@@@@@@@@@@@@@#.
+                  :%@@@@@@@@@@@@@@@@@@@*
+                  %@@@@@@@@@@@@@@@@@@@@@
+                 .%%@@@@@%%%%%@@@@@@@@@@-
+                 :%%@@%#*++++*#%%%@@@@@@=
+                 .%@@*=========++*#%@@@@.
+                  #%*-=**+=====+++*+#@@=
+                  -%+:=+*+++==+##*+=*%*-
+                 .+**:-=*++=========++==:
+                 .+++::-============+==-
+                  .++=--===+=======++=+
+                   .=--==+*+==++===+..                         .
+                    :--===========+=                     .::-===:
+                   :+==++++=====++*.              .::-====+++***+
+                   -====+****+++*+**      .:::-===+++**###%%%%%%#:
+                  :++==+===+====++*+=-=+=++++*###%%%%%%%%%%%%%%%%+
+                  +*+==+++==-=+#*==++**###%%%%%%#++*#%%%%%%%%%%%%#.
+              :-=++*+*===+==-:=++=*%%%%%%%%%%%%%*+++*#%%%%%%%%%%%%-
+           :-==++++=-==---++---=+*+%%%%%%%%%%%%***+++*%%%%%%%%%@@@*
+          -====+++++=========:-==#=#%%%%%%%%%%%#******%%%%%%%%@@%%%:
+         -====-====++++++=++==:-=+++%%%%%%%%%%%%*#*#**#%%%%%%%%%%%%+
+        -=====-:=-===*+=+*+++++=--*=#%%%%%%%%%%%#####%%#%%%%#*+=--:::
+       -=====:-:=----+++--+=*=++--=+*%%%%%%%%%%%%#%#%**+=-::::::::::-
+      -====---:-+:---+++++=**==-=::++%%%%%%%%#*++=-::::::::::::::::::.
+     -=====-:::=+-:==+++++==+:-::::-=*++==-::::.:::::::::::::::::::::-
+    -=======:--==--=*+=*+==:=:--::::-=:..:.::::::::::::::::::::::::::::.
+   .=======--===+--+++=*:-=-=:--::::-=:.:..::::::::::::::::::::::::-====+:
+   =====-=-:-==*+--*+==*::===:=-::::-=-..::::::::::::::::::::::::::==++==+
+  -==--::---==+#+-=*+--*::==-:=-::::-==:..:::::::::::::::::::::::::-=+++=+:
+ .===-:::::-==+.===*=:-+::==-:==::::-==::::::::::::::::::::::::::::::-===+.
+ ======----==-. ===+=:-+:.===:==-:::-===:::::::::::::::::::::::::::::::-==
+:==========-=.  ===+=::+-:-==:-=-::::-==:...::::::::::::::::::::::::::::-
+===--==-==++.  .+==+=::+:.:==--=-:::::===::.:::::::::::::::::::::::::::::.
+=+--==-----=   :+==++-:+-::==--=-:::::-==:..:::::::::::::::::::::::::::::-
+:========----. =*==++-:==::===-==-:::::-=-::::::::::::::::::::::::::::::::.
+ =+=======-----+#++#*-:=+::===--==-::::-=::::::::::::::::::::::::::::::::::
+  -+=-======--::=+*%#=:-+::===-=+===-:::--:::::::::::::::::::::::::::::::::.
+    -+=-=====-::::=#%+==+++++++++*+==-::-=-:::::::::::::::::::::::::--=+**#:
+      =+======--=+==+**==----:::-+*=-::::=-::::::::::::::::::-=++*#%%##*+-:
+       .=+==--=*++++======--::..:++=-::::-=::::::::::--=+**#%##++--:.
+         :++=*%#++++===========-:=*+-::-:-+---=++**###++=-:.
+           :==+=+#++========*===--*+=-::-=+=#****++.
+             . .+*-++++=====+*--=-++=-::-==========.
+                ++--++==+====%#===+*+=-::==========-
+                ++=-+++======*@####%#+=::-==========.
+                *####+=+=====+#########-:-==========-
+               .##%%%#+*+=+=+++*+++===-::--==========-
+                ++++=++==============-::::-==========+-
+                +++=================--::::-============-
+               .+++================---:::::============+.
+               :++++===========-:-===-:::::-==========++-
+               =+++++=======-==----:-::::::-===========++=
+               +++++========-::-----::::::::-==========++++.
+               #+++++=======-::::::::--------==========+**+=
+              -#+++++=======-::::::::::::-==#%##***+====:...
+              **+++++======---::::::::::-=--*%%%%%%%%%#*
+              **+++++=======--:::::::::-=-:-=%%%%%%%%%%%:
+```
+
+</details>
 
 ## Elsewhere
 
@@ -95,9 +178,7 @@ research it describes.</sub>
 ---
 
 <p align="center">
-  രിധുൻ ഗുജ്ജ &nbsp;·&nbsp;
-  రిధున్ గుజ్జ &nbsp;·&nbsp;
-  Ριντούν Γκούτζα
+  രിധുൻ ഗുജ്ജ &nbsp;·&nbsp; రిదున్ గుజ్జ
   <br>
-  <sub>Same name, three of the five alphabets I read.</sub>
+  <sub>Malayalam, Telugu. Same name.</sub>
 </p>
