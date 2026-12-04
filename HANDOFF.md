@@ -243,9 +243,13 @@ because prose drifted from data.
 
 1. ~~The JPE repository is private~~. Done: the hyperlink is dropped and the
    entry is plain text. If the repo is ever made public, put the link back.
-2. ~~Pinned repositories~~. Done: `modern-redline`, `partisan-divergence` and
-   `pe-firm-persistence` are pinned. It is a GraphQL mutation, which `gh api
-   graphql` can issue, so it did not need to be a manual step after all.
+2. **Pinned repositories.** Still open, and still manual. `pe-firm-persistence`
+   and `modern-redline` are pinned today; `partisan-divergence` is not, and now
+   that it carries a figure it should be. Checked against the live schema: there
+   is no mutation for profile pins. `gh api graphql` offers `pinIssue`,
+   `unpinIssue`, `pinIssueComment`, `unpinIssueComment` and `pinEnvironment`,
+   and nothing for pinned repositories. Do it on the profile page under
+   "Customize your pins."
 3. **The contribution calendar is sparse**, 20 active days out of 369, because
    the work happens in bursts and much of it is in private repos. It was added by
    request. If it ever looks like it is working against the page, the counters
