@@ -1,94 +1,89 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img alt="Ridhun Gujja. Empirical finance, econometrics, python. High school student and econometrics intern in Wilmington, DE." src="assets/banner-light.svg" width="880">
+  <img alt="Ridhun Gujja. Econometrics, political economy, public policy. High school student in Wilmington, Delaware, and a research assistant in economics." src="assets/banner-light.svg" width="700">
 </picture>
+
+I work on empirical questions in political economy and public policy, mostly the kind
+where the interesting part is the identification rather than the model. Two of the
+projects below have a null as their headline result. Learning to report those properly,
+rather than specification-searching past them, is most of what I have picked up so far.
+
+## Research
+
+**Research assistant** · economics, University of Wisconsin&ndash;Madison · since August 2026
+
+I built and verified the dataset for a study of the quotations the *Journal of Political
+Economy* ran on its back cover from 1973 to 2023. Three hundred quotes, traced to source
+and coded into 35 labels across nine families, with a separate 45-quote set coded blind
+to measure agreement against the scheme, and 55 automated checks the dataset has to pass
+before it goes out. I am credited in the resulting paper.
+
+**[The Modern Redline](https://github.com/ridhungujja/modern-redline)** · Python
+
+Mortgage lending in Delaware, 2018 to 2024, from the HMDA loan register. 464,579 raw
+records, 76,921 applications surviving an eleven-step filter ladder.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ridhungujja/ridhungujja/clock-output/clock-dark.svg">
-  <img alt="Local time in Wilmington, DE" src="https://raw.githubusercontent.com/ridhungujja/ridhungujja/clock-output/clock-light.svg" width="220">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ladder-dark.svg">
+  <img alt="Black and White mortgage denial gap across eight nested models. The raw gap of 8.19 percentage points falls to 4.26 once borrower financials, loan and applicant characteristics, neighborhood traits, and lender and census tract fixed effects are added, and the interval never approaches zero." src="assets/ladder-light.svg" width="700">
 </picture>
 
-I'm a high school student working on empirical finance questions, mostly the kind
-where the interesting part is the identification rather than the model. I write
-Python for research and TypeScript for the things I wish existed.
+The raw Black/White denial gap is 8.19 points. Observable characteristics explain about
+half of it, and then it stops moving: 4.26 points survive comparing applicants at the
+same institution, in the same census tract, in the same year. Standard errors cluster on
+297 tracts.
 
-## Currently
+That residual is an upper bound on differential treatment and not a measurement of
+discrimination. Public HMDA data carries no credit score, which is among the strongest
+legitimate predictors of denial, so any difference in credit history between groups sits
+inside that 4.26. The first stage of the study, asking at the tract level whether investor
+purchase activity raised denial rates for owner-occupants, found nothing, across 12
+specifications, with a minimum detectable effect about five times the estimate.
 
-**[PE Firm Persistence](https://github.com/ridhungujja/pe-firm-persistence)** · Python
+**[Private equity performance persistence](https://github.com/ridhungujja/pe-firm-persistence)** · Python
 
-Do good private equity funds predict good successors? Pension funds allocate billions
-assuming they do. I regress log TVPI on the predecessor fund's across CalPERS'
-legally mandated quarterly disclosures, with vintage fixed effects, errors clustered
-on the fund family, and a wild cluster bootstrap alongside the analytic p-value. The
-462 published rows reduce to 65 mature, adjacent fund pairs.
+Pension funds commit billions on the premise that a good fund predicts a good successor.
+Regressing log TVPI on the predecessor fund's log TVPI across two states' statutory
+disclosures, with vintage fixed effects, errors clustered on the fund family, and a wild
+cluster bootstrap beside every analytic p-value.
 
 ```
-β = 0.214    SE 0.138    95% CI [−0.057, 0.485]
-p = 0.121    wild cluster bootstrap p = 0.187    n = 65
+β = 0.344    SE 0.090    95% CI [0.168, 0.521]
+wild cluster bootstrap p = 0.004    220 pairs, 116 families
 ```
 
-The interval contains zero, so on this data persistence cannot be told apart from
-luck. The sample dies at 65 pairs for reasons worth more than the coefficient.
+The first version of this used one plan, had 65 pairs across 39 families, and could not
+reject zero. It had also computed in advance that 39 families gave a minimum detectable
+effect of 0.43 and about 19% power at the coefficient being estimated, so a null was the
+likely outcome whatever the truth. Adding a second plan moved the point estimate by less
+than one standard error and the interval off zero. The finding was a power problem, and
+it was diagnosed as one before the data arrived to fix it.
 
-**[Forma](https://github.com/ridhungujja/forma)** · JavaScript
+**Polarization and municipal borrowing costs** · in progress
 
-A Chrome extension that restructures PDFs, DOCX and slide decks into clean Markdown
-before they upload to Claude. Claude's native PDF pipeline rasterises every page as
-well as extracting its text, so a large share of the token cost is a vision tax that
-a clean text upload never pays. Parsing runs entirely inside the browser tab, so no
-document content leaves the device.
+Does political polarization raise what local governments pay to borrow? The test worth
+running is within state and quarter: general obligation debt is serviced through
+legislative appropriation and is exposed to gridlock, while water and toll revenue bonds
+have ring-fenced cash flows and are not. If spreads widen on the first and not the second,
+that separates political risk from regional economic decline.
 
-**[Podium](https://github.com/ridhungujja/podium)** · TypeScript
+> **Placeholder.** The design is drafted. Data access is not settled and nothing has been
+> estimated. This entry gets replaced with results, or withdrawn.
 
-Draw a question, prep, speak, and get judge-style feedback on structure, content and
-delivery in under a minute, with progress tracked across sessions. Built for high
-school extempers without a coach. Next.js 14 App Router, Tailwind and Framer Motion
-over a token-driven design system.
+## Also
 
-**ISEF study** · Python
-
-Running a 4×5 factorial study on whether how you phrase a prompt changes how often a
-language model hallucinates. Roughly 2,000 stateless completions at fixed temperature
-across GPT, Claude, Gemini, Grok and DeepSeek, scored for hallucination rate, factual
-accuracy and confidence calibration, analysed with χ² tests of independence and
-two-way ANOVA with post-hoc Tukey HSD.
-
-Open to research assistant work in empirical finance or econometrics.
-
-## Stack
-
-**Languages**
-
-<a href="https://www.python.org" title="Python"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/python-dark.svg"><img src="assets/tiles/python-light.svg" height="48" alt="Python"></picture></a><a href="https://www.r-project.org" title="R"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/r-dark.svg"><img src="assets/tiles/r-light.svg" height="48" alt="R"></picture></a><a href="https://www.postgresql.org" title="SQL"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/sql-dark.svg"><img src="assets/tiles/sql-light.svg" height="48" alt="SQL"></picture></a><a href="https://www.latex-project.org" title="LaTeX"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/latex-dark.svg"><img src="assets/tiles/latex-light.svg" height="48" alt="LaTeX"></picture></a><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" title="JavaScript"><img src="assets/tiles/javascript-light.svg" height="48" alt="JavaScript"></a><a href="https://developer.mozilla.org/en-US/docs/Web/HTML" title="HTML"><img src="assets/tiles/html-light.svg" height="48" alt="HTML"></a><a href="https://developer.mozilla.org/en-US/docs/Web/CSS" title="CSS"><img src="assets/tiles/css-light.svg" height="48" alt="CSS"></a><a href="https://www.gnu.org/software/bash/" title="Bash"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/bash-dark.svg"><img src="assets/tiles/bash-light.svg" height="48" alt="Bash"></picture></a>
-
-**Libraries**
-
-<a href="https://pandas.pydata.org" title="pandas"><img src="assets/tiles/pandas-light.svg" height="48" alt="pandas"></a><a href="https://numpy.org" title="NumPy"><img src="assets/tiles/numpy-light.svg" height="48" alt="NumPy"></a><a href="https://www.statsmodels.org" title="statsmodels"><img src="assets/tiles/statsmodels-light.svg" height="48" alt="statsmodels"></a><a href="https://scipy.org" title="SciPy"><img src="assets/tiles/scipy-light.svg" height="48" alt="SciPy"></a><a href="https://matplotlib.org" title="Matplotlib"><img src="assets/tiles/matplotlib-light.svg" height="48" alt="Matplotlib"></a><a href="https://react.dev" title="React"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/react-dark.svg"><img src="assets/tiles/react-light.svg" height="48" alt="React"></picture></a><a href="https://nextjs.org" title="Next.js"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/next-js-dark.svg"><img src="assets/tiles/next-js-light.svg" height="48" alt="Next.js"></picture></a>
-
-**Software &amp; Tools**
-
-<a href="https://www.stata.com" title="Stata"><img src="assets/tiles/stata-light.svg" height="48" alt="Stata"></a><a href="https://git-scm.com" title="Git"><img src="assets/tiles/git-light.svg" height="48" alt="Git"></a><a href="https://github.com/ridhungujja" title="GitHub"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/github-dark.svg"><img src="assets/tiles/github-light.svg" height="48" alt="GitHub"></picture></a><a href="https://claude.com/claude-code" title="Claude Code"><img src="assets/tiles/claude-code-light.svg" height="48" alt="Claude Code"></a><a href="https://docs.pytest.org" title="pytest"><img src="assets/tiles/pytest-light.svg" height="48" alt="pytest"></a>
-
-## By the numbers
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg">
-  <img alt="Contributions, commits, projects and total code written in the past year." src="assets/activity-light.svg" width="880">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/langs-dark.svg">
-  <img alt="Code by language across public projects." src="assets/langs-light.svg" width="880">
-</picture>
-
-## On repeat
-
-<a href="https://open.spotify.com/track/1zzejMGRYKP5XOa3FmzXfa"><img alt="Katchi Sera by Sai Abhyankkar" src="assets/spotify-1.svg" width="416"></a><a href="https://open.spotify.com/track/7H7NyZ3G075GqPx2evsfeb"><img alt="Chamber Of Reflection by Mac DeMarco" src="assets/spotify-2.svg" width="416"></a>
+Two things I built because I wanted them to exist:
+[Podium](https://github.com/ridhungujja/podium), extemp speech practice with judge-style
+feedback, and [Forma](https://github.com/ridhungujja/forma), a browser extension that
+turns documents into clean Markdown before upload.
 
 ## Elsewhere
 
-<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ridhung@gmail.com" title="Gmail"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/gmail-dark.svg"><img src="assets/tiles/gmail-light.svg" height="48" alt="Gmail"></picture></a><a href="https://github.com/ridhungujja" title="GitHub"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/github-dark.svg"><img src="assets/tiles/github-light.svg" height="48" alt="GitHub"></picture></a><a href="https://www.linkedin.com/in/ridhungujja/" title="LinkedIn"><img src="assets/tiles/linkedin-light.svg" height="48" alt="LinkedIn"></a><a href="https://www.instagram.com/ridhungujja/" title="Instagram"><img src="assets/tiles/instagram-light.svg" height="48" alt="Instagram"></a><a href="https://open.spotify.com/user/31r66silw2padp74yudatltdy4gm" title="Spotify"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles/spotify-dark.svg"><img src="assets/tiles/spotify-light.svg" height="48" alt="Spotify"></picture></a>
+[Email](mailto:ridhung@gmail.com) ·
+[GitHub](https://github.com/ridhungujja) ·
+[LinkedIn](https://www.linkedin.com/in/ridhungujja/)
 
-<a href="https://www.buymeacoffee.com/ridhungujja">
-  <img alt="Buy me food" height="46" src="assets/bmc-button.svg">
-</a>
+<sub>Every number on this page is read from the study repositories by
+<a href="assets/sync_results.py">a sync script</a> and redrawn by
+<a href="assets/make_assets.py">a generator</a>, so the page cannot disagree with the
+research it describes.</sub>
