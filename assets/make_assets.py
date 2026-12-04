@@ -67,7 +67,7 @@ def banner(t):
         text(2, 68, "econometrics · political economy · public policy",
              size=15, fill=t["muted"]),
         f'<line x1="2" y1="90" x2="300" y2="90" stroke="{t["rule"]}" stroke-width="1"/>',
-        text(2, 110, "High school student, Wilmington, DE", size=12.5, fill=t["muted"], family=MONO),
+        text(2, 110, "Charter School of Wilmington, class of 2029", size=12.5, fill=t["muted"], family=MONO),
         text(2, 127, "Research assistant in economics", size=12.5, fill=t["faint"], family=MONO),
     ]
     return svg(W, H, "\n".join(o))

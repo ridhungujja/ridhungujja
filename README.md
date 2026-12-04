@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img alt="Ridhun Gujja. Econometrics, political economy, public policy. High school student in Wilmington, Delaware, and a research assistant in economics." src="assets/banner-light.svg" width="700">
+  <img alt="Ridhun Gujja. Econometrics, political economy, public policy. Charter School of Wilmington, class of 2029, and a research assistant in economics." src="assets/banner-light.svg" width="700">
 </picture>
 
 I work on empirical questions in political economy and public policy, mostly the kind
@@ -77,6 +77,10 @@ Two things I built because I wanted them to exist:
 feedback, and [Forma](https://github.com/ridhungujja/forma), a browser extension that
 turns documents into clean Markdown before upload.
 
+In a previous life I played the lead in *Appu in Search of Truth*, a Malayalam feature
+that screened at festivals in five countries and came with a cheque from the Chief
+Minister of Kerala. [IMDb](https://www.imdb.com/name/nm10382705/)
+
 ## Elsewhere
 
 [Email](mailto:ridhung@gmail.com) ·
@@ -87,3 +91,13 @@ turns documents into clean Markdown before upload.
 <a href="assets/sync_results.py">a sync script</a> and redrawn by
 <a href="assets/make_assets.py">a generator</a>, so the page cannot disagree with the
 research it describes.</sub>
+
+---
+
+<p align="center">
+  രിധുൻ ഗുജ്ജ &nbsp;·&nbsp;
+  రిధున్ గుజ్జ &nbsp;·&nbsp;
+  Ριντούν Γκούτζα
+  <br>
+  <sub>Same name, three of the five alphabets I read.</sub>
+</p>
