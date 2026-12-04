@@ -1,2 +1,2 @@
-assets/clock-light.svg
-assets/clock-dark.svg
+__pycache__/
+*.pyc
