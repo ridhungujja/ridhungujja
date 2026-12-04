@@ -33,12 +33,14 @@ THEMES = {
         "text": "#1f2328", "muted": "#59636e", "faint": "#818b98",
         "accent": "#0969da", "rule": "rgba(31,35,40,0.14)",
         "grid": "rgba(31,35,40,0.08)", "dim": "#8c959f",
+        "chip_fill": "rgba(31,35,40,0.025)", "chip_stroke": "rgba(31,35,40,0.12)",
         "heat": ["rgba(31,35,40,0.06)", "#cde3fb", "#8ec2f5", "#4a9aeb", "#0969da"],
     },
     "dark": {
         "text": "#e6edf3", "muted": "#9198a1", "faint": "#6e7681",
         "accent": "#4493f8", "rule": "rgba(230,237,243,0.16)",
         "grid": "rgba(230,237,243,0.09)", "dim": "#6e7681",
+        "chip_fill": "rgba(230,237,243,0.03)", "chip_stroke": "rgba(230,237,243,0.13)",
         "heat": ["rgba(230,237,243,0.07)", "#0d2d4f", "#15497f", "#2f7fd4", "#4493f8"],
     },
 }
@@ -130,22 +132,119 @@ def ladder(t):
     return svg(W, H, "\n".join(o))
 
 
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun",
+          "jul", "aug", "sep", "oct", "nov", "dec"]
 
 
-def contributions(t):
-    """The contribution calendar, drawn at the width of the README column.
+def _days():
+    return [d for w in CONTRIB["weeks"] for d in w]
 
-    Levels are quartiles of the non-zero days rather than fixed cut-offs, so the
-    scale adapts instead of flattening into one colour the moment a heavy week
-    lands.
+
+def _streaks():
+    """Current and longest run of consecutive days with any contribution."""
+    days = [d for d in _days() if d["count"] is not None]
+    longest = run = 0
+    for d in days:
+        run = run + 1 if d["count"] > 0 else 0
+        longest = max(longest, run)
+    current = 0
+    for d in reversed(days):
+        if d["count"] > 0:
+            current += 1
+        else:
+            break
+    return current, longest
+
+
+def activity(t):
+    """Contribution counters, a weekly sparkline, language bytes, the calendar.
+
+    One figure rather than three so the README carries one <img> for the whole
+    block and the pieces cannot drift apart in the layout.
     """
-    weeks = CONTRIB["weeks"]
-    GUT, TOP, PITCH, CELL, R = 28, 18, 12.68, 10.2, 2
+    weeks, days = CONTRIB["weeks"], _days()
+    total, commits = CONTRIB["total"], CONTRIB["commits"]
+    current, longest = _streaks()
+    active = sum(1 for d in days if d["count"] > 0)
+    weekly = [sum(d["count"] for d in w) for w in weeks]
+    peak = max(weekly) if weekly else 0
 
-    H = TOP + 7 * PITCH + 4
-    counts = sorted(d["count"] for w in weeks for d in w if d["count"] > 0)
+    CARD, GAP = 452, 12
+    o = []
+
+    def card(x, y, w, h):
+        return (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" rx="8" '
+                f'fill="{t["chip_fill"]}" stroke="{t["chip_stroke"]}" stroke-width="1"/>')
+
+    # ---- counters + sparkline -------------------------------------------
+    H1 = 92
+    o.append(card(0, 0, CARD, H1))
+    o.append(text(16, 40, f"{total:,}", size=28, fill=t["text"], weight=600, family=MONO))
+    o.append(text(16, 56, "contributions", size=9.5, fill=t["faint"], family=MONO, spacing="1.2"))
+    o.append(text(CARD - 16, 22, f'{days[0]["date"]}  {days[-1]["date"]}',
+                  size=9, fill=t["faint"], family=MONO, anchor="end"))
+
+    sx0, sx1, sy0, sy1 = 150, CARD - 16, 30, 62
+    if peak:
+        pts = [(sx0 + i * (sx1 - sx0) / max(len(weekly) - 1, 1),
+                sy1 - (v / peak) * (sy1 - sy0)) for i, v in enumerate(weekly)]
+        o.append('<polygon points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+                 + f' {sx1:.1f},{sy1} {sx0:.1f},{sy1}" fill="{t["accent"]}" opacity="0.14"/>')
+        o.append('<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+                 + f'" fill="none" stroke="{t["accent"]}" stroke-width="1.6" '
+                 'stroke-linejoin="round" stroke-linecap="round"/>')
+    o.append(f'<line x1="16" y1="70" x2="{CARD-16}" y2="70" stroke="{t["rule"]}" stroke-width="1"/>')
+    # Three counters across the foot of the card. Width is measured from the
+    # label rather than assumed: at a fixed 86px offset "active days" ran into
+    # its own value.
+    cw, cx = 9 * 0.601, 16.0
+    for lab, val in (("commits", f"{commits:,}"),
+                     ("public repos", f"{CONTRIB['repos']}"),
+                     ("weekly peak", f"{peak}")):
+        o.append(text(cx, 84, lab, size=9, fill=t["faint"], family=MONO))
+        o.append(text(cx + len(lab) * cw + 8, 84, val, size=9.5, fill=t["muted"], family=MONO))
+        cx += (len(lab) + len(val)) * cw + 30
+
+    # ---- streaks ---------------------------------------------------------
+    x0 = CARD + GAP
+    o.append(card(x0, 0, W - x0, H1))
+    for i, (lab, val, sub) in enumerate(
+            (("current streak", current, "day" if current == 1 else "days"),
+             ("longest streak", longest, "day" if longest == 1 else "days"))):
+        y = 26 + i * 40
+        o.append(text(x0 + 16, y, lab, size=9, fill=t["faint"], family=MONO, spacing="1.1"))
+        o.append(text(x0 + 16, y + 22, f"{val}", size=20, fill=t["text"],
+                      weight=600, family=MONO))
+        o.append(text(x0 + 16 + 14 * len(str(val)) + 6, y + 22, sub,
+                      size=9.5, fill=t["faint"], family=MONO))
+
+    # ---- language bytes --------------------------------------------------
+    langs = CONTRIB["languages"][:6]
+    tot = sum(l["bytes"] for l in langs) or 1
+    Y = H1 + 16
+    o.append(text(0, Y + 8, "bytes written", size=9.5, fill=t["faint"],
+                  family=MONO, spacing="1.2"))
+    o.append(text(W, Y + 8, f"{tot/1024:,.0f} kb", size=9.5, fill=t["faint"],
+                  family=MONO, anchor="end"))
+    bar_y, bar_h, g = Y + 16, 10, 2.5
+    span = W - g * (len(langs) - 1)
+    x = 0.0
+    for l in langs:
+        w = span * l["bytes"] / tot
+        o.append(f'<rect x="{x:.1f}" y="{bar_y}" width="{w:.1f}" height="{bar_h}" '
+                 f'rx="{min(3, w/2):.1f}" fill="{l["color"]}"/>')
+        x += w + g
+    lx = 0.0
+    for l in langs:
+        o.append(f'<circle cx="{lx+3.5:.1f}" cy="{bar_y+28}" r="3.5" fill="{l["color"]}"/>')
+        label = f'{l["name"].lower()} {100*l["bytes"]/tot:.1f}%'
+        o.append(text(lx + 12, bar_y + 31.5, label, size=9.5, fill=t["muted"], family=MONO))
+        lx += 12 + len(label) * 5.72 + 20
+
+    # ---- calendar --------------------------------------------------------
+    GUT, PITCH, CELL, R = 28, 12.68, 10.2, 2
+    CTOP = bar_y + 54
+    counts = sorted(d["count"] for d in days if d["count"] > 0)
 
     def level(n):
         if n <= 0 or not counts:
@@ -155,37 +254,47 @@ def contributions(t):
                 return i + 1
         return 4
 
-    o = []
     seen, last_x = set(), -99.0
     for wi, week in enumerate(weeks):
         month = int(week[0]["date"][5:7])
         x = GUT + wi * PITCH
-        # Label a month the first week it appears, but only if there is room
-        # since the last label. The calendar starts mid-week, so without the
-        # spacing guard the first two months print on top of each other.
         if month not in seen and wi < len(weeks) - 2 and x - last_x >= 26:
             seen.add(month)
             last_x = x
-            o.append(text(x, TOP - 6, MONTHS[month - 1],
-                          size=9.5, fill=t["faint"], family=MONO))
-
-    for wi, week in enumerate(weeks):
+            o.append(text(x, CTOP - 6, MONTHS[month - 1], size=9, fill=t["faint"], family=MONO))
         for day in week:
             wd = (date.fromisoformat(day["date"]).weekday() + 1) % 7
-            x = GUT + wi * PITCH
-            y = TOP + wd * PITCH
-            o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{CELL}" height="{CELL}" '
-                     f'rx="{R}" fill="{t["heat"][level(day["count"])]}"/>')
+            o.append(f'<rect x="{x:.1f}" y="{CTOP + wd*PITCH:.1f}" width="{CELL}" '
+                     f'height="{CELL}" rx="{R}" fill="{t["heat"][level(day["count"])]}"/>')
+    for wd, lab in ((1, "mon"), (3, "wed"), (5, "fri")):
+        o.append(text(0, CTOP + wd * PITCH + 8, lab, size=9, fill=t["faint"], family=MONO))
 
-    for wd, lab in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
-        o.append(text(0, TOP + wd * PITCH + 8, lab, size=9.5, fill=t["faint"], family=MONO))
+    return svg(W, int(CTOP + 7 * PITCH + 4), "\n".join(o))
 
-    return svg(W, H, "\n".join(o))
+
+SECTIONS = ["research", "activity", "stack", "elsewhere"]
+
+
+def section(label):
+    """A lowercase monospace section rule.
+
+    GitHub strips style and class attributes from a README, so a heading cannot
+    be restyled in markup. Drawing it is the only way to get a mono lowercase
+    header with a rule running off to the right.
+    """
+    def draw(t):
+        w = len(label) * 6.6 + 14
+        return svg(W, 18, "\n".join([
+            text(0, 13, label, size=11, fill=t["muted"], family=MONO, spacing="1.4"),
+            f'<line x1="{w:.1f}" y1="9" x2="{W}" y2="9" stroke="{t["rule"]}" stroke-width="1"/>',
+        ]))
+    return draw
 
 
 def main():
-    for name, fn in (("banner", banner), ("ladder", ladder),
-                     ("contributions", contributions)):
+    figures = [("banner", banner), ("ladder", ladder), ("activity", activity)]
+    figures += [(f"h-{lab}", section(lab)) for lab in SECTIONS]
+    for name, fn in figures:
         for mode, theme in THEMES.items():
             path = OUT / f"{name}-{mode}.svg"
             path.write_text(fn(theme), encoding="utf-8")

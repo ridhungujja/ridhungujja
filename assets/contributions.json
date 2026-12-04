@@ -1583,5 +1583,39 @@
     "count": 1
    }
   ]
+ ],
+ "commits": 133,
+ "repos": 5,
+ "languages": [
+  {
+   "name": "Python",
+   "bytes": 306816,
+   "color": "#3572A5"
+  },
+  {
+   "name": "HTML",
+   "bytes": 176286,
+   "color": "#e34c26"
+  },
+  {
+   "name": "TypeScript",
+   "bytes": 144503,
+   "color": "#3178c6"
+  },
+  {
+   "name": "JavaScript",
+   "bytes": 95551,
+   "color": "#f1e05a"
+  },
+  {
+   "name": "CSS",
+   "bytes": 79851,
+   "color": "#663399"
+  },
+  {
+   "name": "Shell",
+   "bytes": 3486,
+   "color": "#89e051"
+  }
  ]
 }
