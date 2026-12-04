@@ -67,14 +67,14 @@ def text(x, y, s, *, size, fill, family=SANS, weight=400, anchor="start", spacin
 
 
 def banner(t):
-    H = 132
+    H = 146
     o = [
         text(0, 42, "Ridhun Gujja", size=34, fill=t["text"], weight=600, spacing="-0.6"),
         text(2, 68, "econometrics · political economy · public policy",
              size=15, fill=t["muted"]),
-        f'<line x1="2" y1="90" x2="300" y2="90" stroke="{t["rule"]}" stroke-width="1"/>',
-        text(2, 110, "Charter School of Wilmington, class of 2029", size=12.5, fill=t["muted"], family=MONO),
-        text(2, 127, "Research assistant in economics", size=12.5, fill=t["faint"], family=MONO),
+        f'<line x1="2" y1="94" x2="300" y2="94" stroke="{t["rule"]}" stroke-width="1"/>',
+        text(2, 118, "Charter School of Wilmington, class of 2029", size=12.5, fill=t["muted"], family=MONO),
+        text(2, 137, "Research assistant in economics", size=12.5, fill=t["faint"], family=MONO),
     ]
     return svg(W, H, "\n".join(o))
 
@@ -169,7 +169,7 @@ def activity(t):
     weekly = [sum(d["count"] for d in w) for w in weeks]
     peak = max(weekly) if weekly else 0
 
-    CARD, GAP = 452, 12
+    CARD, GAP = 448, 16
     o = []
 
     def card(x, y, w, h):
@@ -177,14 +177,14 @@ def activity(t):
                 f'fill="{t["chip_fill"]}" stroke="{t["chip_stroke"]}" stroke-width="1"/>')
 
     # ---- counters + sparkline -------------------------------------------
-    H1 = 92
+    H1 = 108
     o.append(card(0, 0, CARD, H1))
-    o.append(text(16, 40, f"{total:,}", size=28, fill=t["text"], weight=600, family=MONO))
-    o.append(text(16, 56, "contributions", size=9.5, fill=t["faint"], family=MONO, spacing="1.2"))
-    o.append(text(CARD - 16, 22, f'{days[0]["date"]}  {days[-1]["date"]}',
+    o.append(text(20, 46, f"{total:,}", size=28, fill=t["text"], weight=600, family=MONO))
+    o.append(text(20, 64, "contributions", size=9.5, fill=t["faint"], family=MONO, spacing="1.2"))
+    o.append(text(CARD - 20, 26, f'{days[0]["date"]}  {days[-1]["date"]}',
                   size=9, fill=t["faint"], family=MONO, anchor="end"))
 
-    sx0, sx1, sy0, sy1 = 150, CARD - 16, 30, 62
+    sx0, sx1, sy0, sy1 = 160, CARD - 20, 36, 70
     if peak:
         pts = [(sx0 + i * (sx1 - sx0) / max(len(weekly) - 1, 1),
                 sy1 - (v / peak) * (sy1 - sy0)) for i, v in enumerate(weekly)]
@@ -193,17 +193,17 @@ def activity(t):
         o.append('<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
                  + f'" fill="none" stroke="{t["accent"]}" stroke-width="1.6" '
                  'stroke-linejoin="round" stroke-linecap="round"/>')
-    o.append(f'<line x1="16" y1="70" x2="{CARD-16}" y2="70" stroke="{t["rule"]}" stroke-width="1"/>')
+    o.append(f'<line x1="20" y1="82" x2="{CARD-20}" y2="82" stroke="{t["rule"]}" stroke-width="1"/>')
     # Three counters across the foot of the card. Width is measured from the
     # label rather than assumed: at a fixed 86px offset "active days" ran into
     # its own value.
-    cw, cx = 9 * 0.601, 16.0
+    cw, cx = 9 * 0.601, 20.0
     for lab, val in (("commits", f"{commits:,}"),
                      ("public repos", f"{CONTRIB['repos']}"),
                      ("weekly peak", f"{peak}")):
-        o.append(text(cx, 84, lab, size=9, fill=t["faint"], family=MONO))
-        o.append(text(cx + len(lab) * cw + 8, 84, val, size=9.5, fill=t["muted"], family=MONO))
-        cx += (len(lab) + len(val)) * cw + 30
+        o.append(text(cx, 98, lab, size=9, fill=t["faint"], family=MONO))
+        o.append(text(cx + len(lab) * cw + 8, 98, val, size=9.5, fill=t["muted"], family=MONO))
+        cx += (len(lab) + len(val)) * cw + 34
 
     # ---- streaks ---------------------------------------------------------
     x0 = CARD + GAP
@@ -211,22 +211,22 @@ def activity(t):
     for i, (lab, val, sub) in enumerate(
             (("current streak", current, "day" if current == 1 else "days"),
              ("longest streak", longest, "day" if longest == 1 else "days"))):
-        y = 26 + i * 40
-        o.append(text(x0 + 16, y, lab, size=9, fill=t["faint"], family=MONO, spacing="1.1"))
-        o.append(text(x0 + 16, y + 22, f"{val}", size=20, fill=t["text"],
+        y = 32 + i * 46
+        o.append(text(x0 + 20, y, lab, size=9, fill=t["faint"], family=MONO, spacing="1.1"))
+        o.append(text(x0 + 20, y + 24, f"{val}", size=20, fill=t["text"],
                       weight=600, family=MONO))
-        o.append(text(x0 + 16 + 14 * len(str(val)) + 6, y + 22, sub,
+        o.append(text(x0 + 20 + 14 * len(str(val)) + 7, y + 24, sub,
                       size=9.5, fill=t["faint"], family=MONO))
 
     # ---- language bytes --------------------------------------------------
     langs = CONTRIB["languages"][:6]
     tot = sum(l["bytes"] for l in langs) or 1
-    Y = H1 + 16
+    Y = H1 + 34
     o.append(text(0, Y + 8, "bytes written", size=9.5, fill=t["faint"],
                   family=MONO, spacing="1.2"))
     o.append(text(W, Y + 8, f"{tot/1024:,.0f} kb", size=9.5, fill=t["faint"],
                   family=MONO, anchor="end"))
-    bar_y, bar_h, g = Y + 16, 10, 2.5
+    bar_y, bar_h, g = Y + 18, 10, 2.5
     span = W - g * (len(langs) - 1)
     x = 0.0
     for l in langs:
@@ -236,14 +236,14 @@ def activity(t):
         x += w + g
     lx = 0.0
     for l in langs:
-        o.append(f'<circle cx="{lx+3.5:.1f}" cy="{bar_y+28}" r="3.5" fill="{l["color"]}"/>')
+        o.append(f'<circle cx="{lx+3.5:.1f}" cy="{bar_y+30}" r="3.5" fill="{l["color"]}"/>')
         label = f'{l["name"].lower()} {100*l["bytes"]/tot:.1f}%'
-        o.append(text(lx + 12, bar_y + 31.5, label, size=9.5, fill=t["muted"], family=MONO))
+        o.append(text(lx + 12, bar_y + 33.5, label, size=9.5, fill=t["muted"], family=MONO))
         lx += 12 + len(label) * 5.72 + 20
 
     # ---- calendar --------------------------------------------------------
     GUT, PITCH, CELL, R = 28, 12.68, 10.2, 2
-    CTOP = bar_y + 54
+    CTOP = bar_y + 76
     counts = sorted(d["count"] for d in days if d["count"] > 0)
 
     def level(n):
@@ -269,7 +269,7 @@ def activity(t):
     for wd, lab in ((1, "mon"), (3, "wed"), (5, "fri")):
         o.append(text(0, CTOP + wd * PITCH + 8, lab, size=9, fill=t["faint"], family=MONO))
 
-    return svg(W, int(CTOP + 7 * PITCH + 4), "\n".join(o))
+    return svg(W, int(CTOP + 7 * PITCH + 8), "\n".join(o))
 
 
 SECTIONS = ["research", "activity", "stack", "elsewhere"]
@@ -283,10 +283,10 @@ def section(label):
     header with a rule running off to the right.
     """
     def draw(t):
-        w = len(label) * 6.6 + 14
-        return svg(W, 18, "\n".join([
-            text(0, 13, label, size=11, fill=t["muted"], family=MONO, spacing="1.4"),
-            f'<line x1="{w:.1f}" y1="9" x2="{W}" y2="9" stroke="{t["rule"]}" stroke-width="1"/>',
+        w = len(label) * 6.6 + 16
+        return svg(W, 40, "\n".join([
+            text(0, 27, label, size=11, fill=t["muted"], family=MONO, spacing="1.4"),
+            f'<line x1="{w:.1f}" y1="23" x2="{W}" y2="23" stroke="{t["rule"]}" stroke-width="1"/>',
         ]))
     return draw
 

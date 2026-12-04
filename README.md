@@ -10,25 +10,31 @@
 
 **[The Modern Redline](https://github.com/ridhungujja/modern-redline)**<br>
 `hmda · delaware 2018-2024 · 464,579 records → 76,921 applications`<br>
-`16.92% vs 8.72% denial · 4.26pp survives lender × tract fe`<br>
-`absorption + clustered errors hand-written, matches statsmodels 6dp`
+`4.26pp survives lender × tract fe · fe + se written by hand`<br>
+
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/ladder-dark.svg">
   <img alt="Black and White mortgage denial gap across eight nested models, falling from 8.19 to 4.26 percentage points as controls are added." src="assets/ladder-light.svg" width="700">
 </picture>
 
+<br>
+
 **[Partisan Divergence](https://github.com/ridhungujja/partisan-divergence)**<br>
-`go vs revenue bonds × legislative polarization, within state-quarter`<br>
-`stage 0 · 2,730 chamber-years · 50 states · 1993-2022 · bonds next`
+`go vs revenue bonds × polarization · stage 0 · 2,730 chamber-years`<br>
+
+<br>
 
 **[Private Equity Performance Persistence](https://github.com/ridhungujja/pe-firm-persistence)**<br>
-`calpers + oregon pers · β = 0.344, ci [0.168, 0.521], boot p = 0.004`<br>
-`220 pairs, 116 families · the one-plan version was a powered null`
+`β = 0.344, ci [0.168, 0.521] · 220 pairs across 116 families`<br>
+
+<br>
 
 **[JPE Back-Cover Quotes](https://github.com/ridhungujja/jpe-back-cover-quotes)**<br>
-`research assistant · economics, uw-madison · since aug 2026`<br>
-`300 quotes 1973-2023 · 35 labels, 9 families · 45 coded blind`
+`research assistant, uw-madison · 300 quotes coded, 1973-2023`<br>
+
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/h-activity-dark.svg">
@@ -40,12 +46,16 @@
   <img alt="Contribution counters, weekly sparkline, language byte shares and the contribution calendar for the past year." src="assets/activity-light.svg" width="700">
 </picture>
 
+<br>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/h-stack-dark.svg">
   <img alt="stack" src="assets/h-stack-light.svg" width="700">
 </picture>
 
 `python` · `r` · `stata` · `sql` · `latex` · `git` · `typescript`
+
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/h-elsewhere-dark.svg">
@@ -122,6 +132,8 @@ lead in *Appu in Search of Truth*, a malayalam feature. around ten international
 ```
 
 </details>
+
+<br>
 
 <sub>figures regenerate from the study repos, so the numbers here cannot drift from the papers.</sub>
 
