@@ -38,6 +38,11 @@ jobs:
       - name: Read the headline numbers out of the study repos
         run: python3 assets/sync_results.py
 
+      - name: Read the contribution calendar and language bytes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 assets/sync_contributions.py
+
       - name: Redraw the figures
         run: python3 assets/make_assets.py
 
